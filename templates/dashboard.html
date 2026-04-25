@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directorio de Usuarios - Intouch CX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="logo-area">
+            <div class="logo-icon">🛡️</div>
+            <span class="logo-text">Identidad TI</span>
+            <span class="status-badge">🟢 Servidor Active Directory: Conectado</span>
+        </div>
+        <div class="user-profile">
+            <span class="bell-icon">🔔</span>
+            <div class="profile-info">
+                <strong>Admin Sistema</strong>
+                <small>Superusuario</small>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <main class="content-area">
+            <h2>Directorio de Usuarios</h2>
+            
+            <div class="filters-bar">
+                <input type="text" placeholder="🔍 Buscar por nombre, ID o correo...">
+                <div class="filters-pills">
+                    <span class="pill active">Todos</span>
+                    <span class="pill">Sistemas</span>
+                    <span class="pill">Recursos Humanos</span>
+                    <span class="pill">Finanzas</span>
+                    <span class="pill">Marketing</span>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ID</th>
+                            <th>Nombre del Usuario</th>
+                            <th>Correo Electrónico</th>
+                            <th>Estado de cuenta</th>
+                            <th>Departamento</th>
+                            <th>Rol</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr>
+                            <td><input type="checkbox"></td>
+                            <td>{{ usuario.id }}</td>
+                            <td class="user-name">
+                                <div class="avatar">{{ usuario.nombre[0] }}</div>
+                                {{ usuario.nombre }}
+                            </td>
+                            <td>{{ usuario.correo }}</td>
+                            <td>
+                                <span class="badge badge-{{ usuario.estado|lower }}">{{ usuario.estado }}</span>
+                            </td>
+                            <td>{{ usuario.departamento }}</td>
+                            <td>{{ usuario.rol }}</td>
+                            <td>⋮</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <aside class="sidebar-actions">
+            <div class="actions-card">
+                <h3>Gestión de Accesos</h3>
+                <button class="btn-primary">👤 Añadir nuevo usuario</button>
+                <button class="btn-secondary">✏️ Editar seleccionado</button>
+                <button class="btn-danger">🗑️ Eliminar (0)</button>
+            </div>
+
+            <div class="warning-card">
+                <h4>⚠️ Políticas de Seguridad</h4>
+                <p>Los cambios en el Active Directory pueden tardar hasta 5 minutos en reflejarse globalmente.</p>
+            </div>
+        </aside>
+
+    </div>
+
+</body>
+</html>
