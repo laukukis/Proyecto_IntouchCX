@@ -24,73 +24,129 @@
     </header>
 
     <div class="main-container">
-        
-        <main class="content-area">
-            <h2>Directorio de Usuarios</h2>
+        <form id="form-gestion" action="{{ url_for('eliminar_usuarios') }}" method="POST" style="display: flex; gap: 20px; width: 100%;">
             
-            <div class="filters-bar">
-                <input type="text" placeholder="🔍 Buscar por nombre, ID o correo...">
-                <div class="filters-pills">
-                    <span class="pill active">Todos</span>
-                    <span class="pill">Sistemas</span>
-                    <span class="pill">Recursos Humanos</span>
-                    <span class="pill">Finanzas</span>
-                    <span class="pill">Marketing</span>
+            <main class="content-area">
+                <h2>Directorio de Usuarios</h2>
+                <div class="filters-bar">
+                    <input type="text" placeholder="🔍 Buscar por nombre, ID o correo...">
+                    <div class="filters-pills">
+                        <span class="pill active">Todos</span>
+                        <span class="pill">Sistemas</span>
+                        <span class="pill">Recursos Humanos</span>
+                        <span class="pill">Finanzas</span>
+                        <span class="pill">Marketing</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th>ID</th>
-                            <th>Nombre del Usuario</th>
-                            <th>Correo Electrónico</th>
-                            <th>Estado de cuenta</th>
-                            <th>Departamento</th>
-                            <th>Rol</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for usuario in usuarios %}
-                        <tr>
-                            <td><input type="checkbox"></td>
-                            <td>{{ usuario.id }}</td>
-                            <td class="user-name">
-                                <div class="avatar">{{ usuario.nombre[0] }}</div>
-                                {{ usuario.nombre }}
-                            </td>
-                            <td>{{ usuario.correo }}</td>
-                            <td>
-                                <span class="badge badge-{{ usuario.estado|lower }}">{{ usuario.estado }}</span>
-                            </td>
-                            <td>{{ usuario.departamento }}</td>
-                            <td>{{ usuario.rol }}</td>
-                            <td>⋮</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </main>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>ID</th>
+                                <th>Nombre del Usuario</th>
+                                <th>Correo Electrónico</th>
+                                <th>Estado de cuenta</th>
+                                <th>Departamento</th>
+                                <th>Rol</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for usuario in usuarios %}
+                            <tr>
+                                <td><input type="checkbox" name="usuarios_seleccionados" value="{{ usuario.id }}" class="user-checkbox"></td>
+                                <td>{{ usuario.id }}</td>
+                                <td class="user-name">
+                                    <div class="avatar">{{ usuario.nombre[0] }}</div>
+                                    {{ usuario.nombre }}
+                                </td>
+                                <td>{{ usuario.correo }}</td>
+                                <td><span class="badge badge-{{ usuario.estado|lower }}">{{ usuario.estado }}</span></td>
+                                <td>{{ usuario.departamento }}</td>
+                                <td>{{ usuario.rol }}</td>
+                                <td style="color: #9ca3af; cursor: pointer;">⋮</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
 
-        <aside class="sidebar-actions">
-            <div class="actions-card">
-                <h3>Gestión de Accesos</h3>
-                <button class="btn-primary">👤 Añadir nuevo usuario</button>
-                <button class="btn-secondary">✏️ Editar seleccionado</button>
-                <button class="btn-danger">🗑️ Eliminar (0)</button>
-            </div>
-
-            <div class="warning-card">
-                <h4>⚠️ Políticas de Seguridad</h4>
-                <p>Los cambios en el Active Directory pueden tardar hasta 5 minutos en reflejarse globalmente.</p>
-            </div>
-        </aside>
-
+            <aside class="sidebar-actions">
+                <div class="actions-card">
+                    <h3>Gestión de Accesos</h3>
+                    <button type="button" class="btn-primary" onclick="abrirModal()">👤 Añadir nuevo usuario</button>
+                    <button type="button" class="btn-secondary" onclick="alert('Funcionalidad de edición en desarrollo para el próximo sprint.')">✏️ Editar seleccionado</button>
+                    <button type="submit" class="btn-secondary btn-eliminar-sidebar" onclick="return confirm('¿Está seguro de ejecutar esta acción en el directorio?');">🗑️ Eliminar seleccionados</button>
+                </div>
+                <div class="warning-card">
+                    <h4>⚠️ Políticas de Seguridad</h4>
+                    <p>Los cambios en el Active Directory pueden tardar hasta 5 minutos en reflejarse globalmente.</p>
+                </div>
+            </aside>
+        </form>
     </div>
 
+    <div id="modalCrear" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Añadir Nuevo Usuario</h3>
+                <span class="close-btn" onclick="cerrarModal()">&times;</span>
+            </div>
+            
+            <form action="{{ url_for('agregar_usuario') }}" method="POST" class="modal-body">
+                <div class="form-group-full">
+                    <label>Nombre completo</label>
+                    <input type="text" name="nombre" placeholder="Ej. Juan Pérez" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-half">
+                        <label>Correo corporativo</label>
+                        <input type="email" name="correo" placeholder="usuario@empresa.com" required>
+                    </div>
+                    <div class="form-group-half">
+                        <label>ID Usuario</label>
+                        <input type="text" name="id_usuario" placeholder="USR-123" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group-half">
+                        <label>Departamento</label>
+                        <select name="departamento" required>
+                            <option value="" disabled selected>Seleccione...</option>
+                            <option value="Sistemas">Sistemas</option>
+                            <option value="Recursos Humanos">Recursos Humanos</option>
+                            <option value="Finanzas">Finanzas</option>
+                            <option value="Marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <div class="form-group-half">
+                        <label>Rol asignado</label>
+                        <select name="rol" required>
+                            <option value="" disabled selected>Seleccione...</option>
+                            <option value="Administrador TI">Administrador TI</option>
+                            <option value="Usuario Estándar">Usuario Estándar</option>
+                            <option value="Auditor">Auditor</option>
+                            <option value="Soporte Nivel 2">Soporte Nivel 2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn-crear">Crear cuenta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal() { document.getElementById('modalCrear').style.display = 'flex'; }
+        function cerrarModal() { document.getElementById('modalCrear').style.display = 'none'; }
+    </script>
 </body>
 </html>
