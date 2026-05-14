@@ -100,6 +100,47 @@ td { padding: 15px; font-size: 0.9rem; border-bottom: 1px solid #e5e7eb; }
 .badge-inactivo { background-color: #f3f4f6; color: #4b5563; }
 .badge-bloqueado { background-color: #fee2e2; color: #991b1b; }
 
+/* --- PIE DE TABLA (Paginación) --- */
+.table-footer { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 15px 20px; 
+    border-top: 1px solid #e5e7eb; 
+    background: #fafafa; 
+    border-radius: 0 0 12px 12px; 
+}
+.results-text { font-size: 0.85rem; color: #6b7280; }
+.pagination-buttons { 
+    display: flex; 
+    gap: 8px; 
+}
+
+.btn-page { 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white; 
+    border: 1px solid #d1d5db; 
+    width: 34px; 
+    height: 34px;
+    border-radius: 6px; 
+    color: #4b5563; 
+    cursor: pointer; 
+    transition: all 0.2s ease;
+}
+
+.btn-page:hover { 
+    background: #f3f4f6; 
+    color: #111827;
+    border-color: #9ca3af;
+}
+
+.btn-page svg {
+    margin: 0;
+    padding: 0;
+}
+
 /* --- PANEL LATERAL (Botones) --- */
 .actions-card {
     background: white;
@@ -184,3 +225,84 @@ td { padding: 15px; font-size: 0.9rem; border-bottom: 1px solid #e5e7eb; }
 
 /* Botón eliminar de la barra lateral */
 .btn-eliminar-sidebar { color: #dc2626 !important; }
+
+/* --- NUEVA DISTRIBUCIÓN DE BÚSQUEDA Y FILTROS --- */
+.filters-layout {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 25px;
+    align-items: flex-start;
+}
+
+.search-box {
+    background: white;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    width: 320px;
+}
+.search-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    margin-left: 10px;
+    font-size: 0.9rem;
+}
+
+.filters-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+    overflow: hidden;
+}
+
+.filter-label {
+    display: flex;
+    align-items: center;
+    color: #6b7280;
+    font-size: 0.9rem;
+    padding-top: 8px;
+}
+
+.pills-scroll-container {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px; /* Espacio para la barra de scroll */
+    flex: 1;
+}
+
+/* Diseño de la barra de desplazamiento oscura (Como en Figma) */
+.pills-scroll-container::-webkit-scrollbar {
+    height: 10px;
+}
+.pills-scroll-container::-webkit-scrollbar-track {
+    background: #374151; /* Color oscuro de fondo de la barra */
+    border-radius: 6px;
+}
+.pills-scroll-container::-webkit-scrollbar-thumb {
+    background: #9ca3af; /* Color gris de la pestaña que se mueve */
+    border-radius: 6px;
+}
+
+.pill {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #4b5563;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+.pill:hover { background: #f3f4f6; }
+.pill.active { 
+    background: #eff6ff; 
+    color: #2563eb; 
+    font-weight: 600; 
+    border: 1px solid #bfdbfe;
+}

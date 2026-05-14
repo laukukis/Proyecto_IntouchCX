@@ -24,23 +24,44 @@
     </header>
 
     <div class="main-container">
+        
+        <form id="searchForm" action="/" method="GET" style="display: none;">
+            <input type="hidden" name="search" id="hiddenSearch" value="{{ search_query }}">
+            <input type="hidden" name="dept" id="hiddenDept" value="{{ current_dept }}">
+        </form>
+
         <form id="form-gestion" action="{{ url_for('eliminar_usuarios') }}" method="POST" style="display: flex; gap: 20px; width: 100%;">
             
             <main class="content-area">
                 <h2>Directorio de Usuarios</h2>
-                <div class="filters-bar">
-                    <input type="text" placeholder="🔍 Buscar por nombre, ID o correo...">
-                    <div class="filters-pills">
-                        <span class="pill active">Todos</span>
-                        <span class="pill">Sistemas</span>
-                        <span class="pill">Recursos Humanos</span>
-                        <span class="pill">Finanzas</span>
-                        <span class="pill">Marketing</span>
+                
+                <div class="filters-layout">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" value="{{ search_query }}" placeholder="Buscar por nombre, ID o correo..." 
+                               onkeyup="updateSearch(this.value)" 
+                               onkeypress="if(event.key === 'Enter') { document.getElementById('searchForm').submit(); return false; }">
+                    </div>
+
+                    <div class="filters-section">
+                        <span class="filter-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                            Filtros:
+                        </span>
+                        <div class="pills-scroll-container">
+                            <button type="button" class="pill {% if current_dept == 'Todos' %}active{% endif %}" onclick="setDept('Todos')">Todos</button>
+                            <button type="button" class="pill {% if current_dept == 'Sistemas' %}active{% endif %}" onclick="setDept('Sistemas')">Sistemas</button>
+                            <button type="button" class="pill {% if current_dept == 'Recursos Humanos' %}active{% endif %}" onclick="setDept('Recursos Humanos')">Recursos Humanos</button>
+                            <button type="button" class="pill {% if current_dept == 'Finanzas' %}active{% endif %}" onclick="setDept('Finanzas')">Finanzas</button>
+                            <button type="button" class="pill {% if current_dept == 'Marketing' %}active{% endif %}" onclick="setDept('Marketing')">Marketing</button>
+                            <button type="button" class="pill {% if current_dept == 'Dirección' %}active{% endif %}" onclick="setDept('Dirección')">Dirección</button>
+                            <button type="button" class="pill {% if current_dept == 'Ventas' %}active{% endif %}" onclick="setDept('Ventas')">Ventas</button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="table-container">
-                    <table>
+                    <table style="margin-bottom: 0;">
                         <thead>
                             <tr>
                                 <th></th>
@@ -68,18 +89,40 @@
                                 <td>{{ usuario.rol }}</td>
                                 <td style="color: #9ca3af; cursor: pointer;">⋮</td>
                             </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 30px; color: #6b7280;">No se encontraron resultados.</td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
+                    <div class="table-footer">
+                        <span class="results-text">Mostrando <strong>{{ total_resultados }}</strong> resultados</span>
+                        <div class="table-footer">
+    <span class="results-text">Mostrando <strong>{{ total_resultados }}</strong> resultados</span>
+    <div class="pagination-buttons">
+        <button type="button" class="btn-page" title="Anterior">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <button type="button" class="btn-page" title="Siguiente">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+    </div>
+</div>
+                    </div>
                 </div>
             </main>
 
             <aside class="sidebar-actions">
                 <div class="actions-card">
                     <h3>Gestión de Accesos</h3>
-                    <button type="button" class="btn-primary" onclick="abrirModal()">👤 Añadir nuevo usuario</button>
-                    <button type="button" class="btn-secondary" onclick="alert('Funcionalidad de edición en desarrollo para el próximo sprint.')">✏️ Editar seleccionado</button>
-                    <button type="submit" class="btn-secondary btn-eliminar-sidebar" onclick="return confirm('¿Está seguro de ejecutar esta acción en el directorio?');">🗑️ Eliminar seleccionados</button>
+                    <button type="button" class="btn-primary" onclick="abrirModal()"> Añadir nuevo usuario</button>
+                    <button type="button" class="btn-secondary"> Editar seleccionado</button>
+                    <button type="submit" class="btn-secondary btn-eliminar-sidebar" onclick="return confirm('¿Está seguro de eliminar los usuarios seleccionados?');"> Eliminar seleccionados</button>
                 </div>
                 <div class="warning-card">
                     <h4>⚠️ Políticas de Seguridad</h4>
@@ -90,63 +133,19 @@
     </div>
 
     <div id="modalCrear" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>Añadir Nuevo Usuario</h3>
-                <span class="close-btn" onclick="cerrarModal()">&times;</span>
-            </div>
-            
-            <form action="{{ url_for('agregar_usuario') }}" method="POST" class="modal-body">
-                <div class="form-group-full">
-                    <label>Nombre completo</label>
-                    <input type="text" name="nombre" placeholder="Ej. Juan Pérez" required>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group-half">
-                        <label>Correo corporativo</label>
-                        <input type="email" name="correo" placeholder="usuario@empresa.com" required>
-                    </div>
-                    <div class="form-group-half">
-                        <label>ID Usuario</label>
-                        <input type="text" name="id_usuario" placeholder="USR-123" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group-half">
-                        <label>Departamento</label>
-                        <select name="departamento" required>
-                            <option value="" disabled selected>Seleccione...</option>
-                            <option value="Sistemas">Sistemas</option>
-                            <option value="Recursos Humanos">Recursos Humanos</option>
-                            <option value="Finanzas">Finanzas</option>
-                            <option value="Marketing">Marketing</option>
-                        </select>
-                    </div>
-                    <div class="form-group-half">
-                        <label>Rol asignado</label>
-                        <select name="rol" required>
-                            <option value="" disabled selected>Seleccione...</option>
-                            <option value="Administrador TI">Administrador TI</option>
-                            <option value="Usuario Estándar">Usuario Estándar</option>
-                            <option value="Auditor">Auditor</option>
-                            <option value="Soporte Nivel 2">Soporte Nivel 2</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
-                    <button type="submit" class="btn-crear">Crear cuenta</button>
-                </div>
-            </form>
         </div>
-    </div>
 
     <script>
         function abrirModal() { document.getElementById('modalCrear').style.display = 'flex'; }
         function cerrarModal() { document.getElementById('modalCrear').style.display = 'none'; }
+        
+        function updateSearch(value) {
+            document.getElementById('hiddenSearch').value = value;
+        }
+        function setDept(dept) {
+            document.getElementById('hiddenDept').value = dept;
+            document.getElementById('searchForm').submit();
+        }
     </script>
 </body>
 </html>
